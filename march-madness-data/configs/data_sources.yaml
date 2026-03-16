@@ -1,0 +1,298 @@
+################################################################################
+# FILE: configs/data_sources.yaml
+# March Madness Data Ingestion Agent — Source Registry
+# Last Updated: 2025-03-15
+# Notes:
+#   - scrape_type: html_table | csv_download | json_api | manual
+#   - reliability: verified | needs_verification | unverified
+#   - All base_urls should be confirmed live before production runs
+################################################################################
+
+sources:
+
+  # ─────────────────────────────────────────────
+  # TIER 1: VERIFIED, PRODUCTION-READY SOURCES
+  # ─────────────────────────────────────────────
+
+  - source_id: sports_reference_cbb
+    source_name: "Sports Reference — College Basketball"
+    base_url: "https://www.sports-reference.com/cbb"
+    category:
+      - team_basic_stats
+      - team_season_stats
+      - player_season_stats
+      - player_game_stats
+      - team_game_logs
+      - schedule_and_results
+    scrape_type: html_table
+    update_frequency: daily
+    historical_depth: "1993–present"
+    current_season_coverage: true
+    primary_tables:
+      - /cbb/seasons/men/{year}-school-stats.html       # team season stats
+      - /cbb/seasons/men/{year}-advanced-school-stats.html
+      - /cbb/schools/{school_slug}/{year}-gamelogs.html  # game logs
+      - /cbb/players/{player_slug}.html                  # player pages
+      - /cbb/friv/game_scores.fcgi?month={m}&year={y}   # boxscores
+    rate_limit_notes: "Respect robots.txt; add 3–5s delay; use session caching"
+    reliability: verified
+    recommended_use: primary_core_facts
+    notes: >
+      Gold standard for historical NCAA stats. HTML tables are stable and parseable
+      with pandas.read_html() or BeautifulSoup. Team names use slug-based IDs which
+      serve as good canonical identifiers. Throttle requests heavily; consider
+      local caching. Does NOT include KenPom-style adjusted metrics.
+
+  - source_id: kaggle_march_madness
+    source_name: "Kaggle — NCAA March Madness Dataset (Google Cloud)"
+    base_url: "https://www.kaggle.com/competitions/march-machine-learning-mania-2025/data"
+    category:
+      - tournament_seeds
+      - tournament_results
+      - team_season_stats
+      - conference_mappings
+      - massey_ordinals
+    scrape_type: csv_download
+    update_frequency: annual_competition_start
+    historical_depth: "1985–present (seeds from 1985)"
+    current_season_coverage: partial  # seeding released when bracket drops
+    primary_tables:
+      - MTeams.csv                  # canonical team IDs + names
+      - MSeasons.csv                # season metadata
+      - MRegularSeasonResults.csv   # all regular season game outcomes
+      - MNCAATourneyResults.csv     # tournament game outcomes 1985–present
+      - MNCAATourneySeeds.csv       # seeds by year
+      - MMasseyOrdinals.csv         # 30+ ranking systems by day
+      - MRegularSeasonDetailedResults.csv  # box score level results
+      - MNCAATourneyDetailedResults.csv
+      - MTeamCoaches.csv            # coach by team-season
+      - MTeamConferences.csv
+      - MConferenceTourneyGames.csv
+    reliability: verified
+    recommended_use: primary_tournament_history + canonical_team_ids
+    notes: >
+      MUST-HAVE. The Kaggle dataset is the best single source for tournament
+      history and Massey Ordinals (includes NET, KenPom, Sagarin, BPI, and 30+
+      others as composite rankings). Use MTeams.csv as the canonical team ID
+      table. Free Kaggle account required; use kaggle API for download.
+      MasseyOrdinals covers rankings by day — ideal for point-in-time features.
+
+  - source_id: bart_torvik
+    source_name: "Bart Torvik — T-Rank / College Basketball Analytics"
+    base_url: "https://barttorvik.com"
+    category:
+      - team_advanced_stats
+      - four_factors
+      - adjusted_efficiency
+    scrape_type: csv_download
+    update_frequency: daily
+    historical_depth: "2008–present"
+    current_season_coverage: true
+    primary_tables:
+      - "https://barttorvik.com/trank.php?year={year}&json=1"         # JSON endpoint
+      - "https://barttorvik.com/getgamestats.php?year={year}&csv=1"   # CSV game stats
+      - "https://barttorvik.com/teamstats.php?year={year}&csv=1"
+    reliability: verified
+    recommended_use: primary_advanced_metrics
+    notes: >
+      Free and scrapeable. Provides adjusted offensive/defensive efficiency,
+      tempo, four factors (eFG%, TO%, ORB%, FTR), SOS, and T-Rank ratings.
+      JSON endpoint at trank.php is cleaner than scraping HTML. Strongly
+      preferred over scraping KenPom (which is paywalled). Verify endpoint
+      stability before production run.
+
+  - source_id: ncaa_stats_official
+    source_name: "NCAA Official Statistics — stats.ncaa.org"
+    base_url: "https://stats.ncaa.org"
+    category:
+      - team_basic_stats
+      - player_season_stats
+      - conference_standings
+    scrape_type: html_table
+    update_frequency: daily
+    historical_depth: "2010–present (limited pre-2015)"
+    current_season_coverage: true
+    primary_tables:
+      - "/rankings/ranking_summary.html?academic_year={year}&division=1&sport_code=MBB"
+      - "/teams/{ncaa_team_id}/roster"
+      - "/players/{player_id}/career_stats"
+    reliability: verified
+    recommended_use: secondary_cross_validation
+    notes: >
+      Official source but harder to scrape due to dynamic JS rendering.
+      Best used for official NET rankings (via the rankings page) and
+      cross-checking stats. Selenium or Playwright required for some pages.
+      Consider as backup/validation rather than primary ingest.
+
+  - source_id: massey_ratings
+    source_name: "Massey Ratings — College Basketball"
+    base_url: "https://masseyratings.com/cb/ncaa-d1/ratings"
+    category:
+      - composite_rankings
+      - strength_of_schedule
+    scrape_type: html_table
+    update_frequency: daily
+    historical_depth: "2000–present"
+    current_season_coverage: true
+    primary_tables:
+      - "https://masseyratings.com/cb/ncaa-d1/ratings"
+      - "https://masseyratings.com/cb/ncaa-d1/compare"  # cross-system comparison
+    reliability: verified
+    recommended_use: enrichment_rankings
+    notes: >
+      Provides Massey Composite (average of all major rating systems).
+      compare page shows side-by-side of 50+ systems. Useful for SOS and
+      composite rank. Kaggle's MasseyOrdinals already packages this historically;
+      use live Massey site only for current-season top-of-funnel.
+
+  # ─────────────────────────────────────────────
+  # TIER 2: VALUABLE, NEEDS VERIFICATION
+  # ─────────────────────────────────────────────
+
+  - source_id: kenpom
+    source_name: "KenPom — College Basketball Analytics"
+    base_url: "https://kenpom.com"
+    category:
+      - team_advanced_stats
+      - adjusted_efficiency
+      - tempo
+      - luck
+    scrape_type: html_table
+    update_frequency: daily
+    historical_depth: "2002–present"
+    current_season_coverage: true
+    primary_tables:
+      - "https://kenpom.com/index.php"
+    reliability: needs_verification
+    recommended_use: optional_enrichment_if_subscribed
+    notes: >
+      PAYWALLED as of 2023 ($20/year). Some scrapers still extract the main
+      summary table if logged in. Do not assume free access. If subscription
+      available, scrape with session cookies. Bart Torvik is the best free
+      alternative. Label clearly as paid source in pipeline.
+
+  - source_id: teamrankings
+    source_name: "TeamRankings.com"
+    base_url: "https://www.teamrankings.com/ncaa-basketball"
+    category:
+      - team_basic_stats
+      - team_trends
+      - recent_form
+      - situational_splits
+    scrape_type: html_table
+    update_frequency: daily
+    historical_depth: "2010–present"
+    current_season_coverage: true
+    primary_tables:
+      - "/trends/win_pct_all_games"
+      - "/stat/points-per-game"
+      - "/stat/opponent-points-per-game"
+      - "/rankings/"
+    reliability: needs_verification
+    recommended_use: enrichment_splits_and_trends
+    notes: >
+      Good for situational splits (home/away/neutral, last 5/10 games, ATS trends).
+      HTML tables are parseable but site layout changes occasionally. Verify
+      selectors before production. Rate limit aggressively.
+
+  - source_id: espn_ncaab
+    source_name: "ESPN College Basketball"
+    base_url: "https://www.espn.com/mens-college-basketball"
+    category:
+      - injury_status
+      - roster_news
+      - game_previews
+    scrape_type: json_api
+    update_frequency: real_time
+    historical_depth: "2015–present"
+    current_season_coverage: true
+    primary_tables:
+      - "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/injuries"
+      - "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
+      - "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/roster"
+    reliability: needs_verification
+    recommended_use: injury_and_availability_enrichment
+    notes: >
+      ESPN has undocumented public JSON APIs at site.api.espn.com. These are
+      not officially supported and may change without notice. Good for injury
+      status and roster availability near tournament time. Verify endpoints
+      each season. Do not rely as primary source for stats.
+
+  - source_id: sports_reference_coaches
+    source_name: "Sports Reference — Coaches Lookup"
+    base_url: "https://www.sports-reference.com/cbb/coaches"
+    category:
+      - coach_history
+      - coach_tournament_record
+    scrape_type: html_table
+    update_frequency: annual
+    historical_depth: "1930s–present"
+    current_season_coverage: true
+    primary_tables:
+      - "/cbb/coaches/{coach_slug}.html"
+      - "/cbb/coaches/index.html"
+    reliability: verified
+    recommended_use: primary_coach_history
+    notes: >
+      Best source for coach tournament records. Each coach page includes
+      year-by-year records, tournament appearances, rounds reached. Scrape
+      alongside team pages. Use coach slugs as canonical coach IDs.
+
+  # ─────────────────────────────────────────────
+  # TIER 3: NICE-TO-HAVE / FUTURE ENRICHMENT
+  # ─────────────────────────────────────────────
+
+  - source_id: rothery_rankings_history
+    source_name: "Historical Rankings Archive (various)"
+    base_url: "https://www.masseyratings.com/ranks.php"
+    category:
+      - historical_rankings_by_week
+    scrape_type: html_table
+    update_frequency: static_historical
+    historical_depth: "2000–present"
+    current_season_coverage: false
+    reliability: needs_verification
+    recommended_use: future_enrichment
+    notes: "Historical weekly snapshots of Massey composite. Useful for ranking trajectory features."
+
+  - source_id: hoop_math
+    source_name: "Hoop-Math.com — Shot Location Analytics"
+    base_url: "https://hoop-math.com"
+    category:
+      - shot_location
+      - shot_distribution
+    scrape_type: html_table
+    update_frequency: daily
+    historical_depth: "2012–present"
+    current_season_coverage: true
+    reliability: needs_verification
+    recommended_use: future_enrichment
+    notes: "Shot zone breakdowns by team. Useful for offensive profile modeling. HTML tables are scrapeable."
+
+  - source_id: verbal_commits
+    source_name: "VerbalCommits / 247Sports Transfer Portal"
+    base_url: "https://247sports.com/college/basketball/transfer-portal"
+    category:
+      - roster_changes
+      - transfer_portal
+    scrape_type: manual
+    update_frequency: real_time
+    historical_depth: "2019–present"
+    current_season_coverage: true
+    reliability: needs_verification
+    recommended_use: future_enrichment
+    notes: "Transfer portal moves affect rotation depth significantly. Difficult to scrape reliably; may require manual data entry or third-party APIs."
+
+  - source_id: haslametrics
+    source_name: "HaslametricsRatings / HerHoopStats parallel"
+    base_url: "https://haslametrics.com"
+    category:
+      - adjusted_efficiency
+      - team_ratings
+    scrape_type: html_table
+    update_frequency: daily
+    historical_depth: "2010–present"
+    current_season_coverage: true
+    reliability: needs_verification
+    recommended_use: optional_secondary_ratings
+    notes: "Another free KenPom-style ratings source. Cross-check with Torvik. Verify scrapeability."

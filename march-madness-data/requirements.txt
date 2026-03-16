@@ -1,0 +1,37 @@
+# FILE: requirements.txt
+# March Madness Data Pipeline — Python Dependencies
+# Python 3.10+ recommended
+
+# ─── Core Data Stack ──────────────────────────────────────────────────────────
+duckdb>=0.9.0            # analytics database
+pandas>=2.0.0            # dataframe operations
+numpy>=1.24.0            # numerical ops
+
+# ─── Web Scraping ─────────────────────────────────────────────────────────────
+requests>=2.31.0         # HTTP client
+beautifulsoup4>=4.12.0   # HTML parsing
+lxml>=4.9.0              # faster HTML parser backend for bs4
+html5lib>=1.1            # fallback HTML parser
+
+# ─── Data Sources ─────────────────────────────────────────────────────────────
+kaggle>=1.6.0            # Kaggle API CLI and Python client
+
+# ─── Utilities ────────────────────────────────────────────────────────────────
+pyyaml>=6.0              # YAML config file parsing
+python-dotenv>=1.0.0     # .env file support for credentials
+tqdm>=4.66.0             # progress bars for batch operations
+tenacity>=8.2.0          # retry logic for HTTP requests
+
+# ─── Optional: Notebook support ───────────────────────────────────────────────
+# jupyter>=1.0.0
+# matplotlib>=3.7.0
+# seaborn>=0.12.0
+# plotly>=5.18.0
+
+# ─── Optional: Async scraping (for faster multi-page fetches) ─────────────────
+# aiohttp>=3.9.0
+# asyncio  # stdlib
+
+# ─── Optional: Dynamic JS rendering (NCAA.com / some pages) ──────────────────
+# playwright>=1.40.0     # install with: playwright install chromium
+# selenium>=4.15.0

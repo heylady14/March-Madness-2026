@@ -1,0 +1,52 @@
+canonical_team_name,sports_reference_name,ncaa_name,kaggle_name,short_name,team_id,conference_abbrev,notes
+Duke,Duke,Duke,Duke,Duke,1181,ACC,
+North Carolina,North Carolina,North Carolina,North Carolina,UNC,1314,ACC,
+Kentucky,Kentucky,Kentucky,Kentucky,Kentucky,1246,SEC,
+Kansas,Kansas,Kansas,Kansas,Kansas,1242,Big 12,
+Gonzaga,Gonzaga,Gonzaga,Gonzaga,Gonzaga,1211,WCC,
+Villanova,Villanova,Villanova,Villanova,Nova,1438,Big East,
+Connecticut,Connecticut,Connecticut,Connecticut,UConn,1163,Big East,Sports-ref uses 'Connecticut'
+Michigan State,Michigan State,Michigan State,Michigan St,MSU,1277,Big Ten,Kaggle often uses 'Michigan St'
+Arizona,Arizona,Arizona,Arizona,Arizona,1112,Pac-12,
+UCLA,UCLA,UCLA,UCLA,UCLA,1432,Pac-12,Sports-ref uses 'UCLA' verbatim
+Indiana,Indiana,Indiana,Indiana,Indiana,1228,Big Ten,
+Ohio State,Ohio State,Ohio State,Ohio St,OSU,1328,Big Ten,Kaggle often uses 'Ohio St'
+Virginia,Virginia,Virginia,Virginia,Virginia,1437,ACC,
+Auburn,Auburn,Auburn,Auburn,Auburn,1116,SEC,
+Houston,Houston,Houston,Houston,Houston,1222,Big 12 (from AAC),
+Purdue,Purdue,Purdue,Purdue,Purdue,1370,Big Ten,
+Baylor,Baylor,Baylor,Baylor,Baylor,1124,Big 12,
+Tennessee,Tennessee,Tennessee,Tennessee,Tennessee,1411,SEC,
+Texas,Texas,Texas,Texas,Texas,1416,Big 12,
+Iowa State,Iowa State,Iowa State,Iowa St,ISU,1231,Big 12,Kaggle 'Iowa St'
+Florida,Florida,Florida,Florida,Florida,1196,SEC,
+Creighton,Creighton,Creighton,Creighton,Creighton,1166,Big East,
+St. John's,St. John's (NY),St. John's,St John's,St. John's,1392,Big East,Apostrophe and 'NY' qualifier vary
+Saint Mary's (CA),Saint Mary's (CA),Saint Mary's,Saint Mary's CA,Saint Mary's,1388,WCC,CA qualifier critical to distinguish from other Saint Mary's
+Miami (FL),Miami (FL),Miami,Miami FL,Miami,1273,ACC,FL qualifier critical
+Middle Tennessee,Middle Tennessee State,Middle Tennessee,Middle Tennessee,MTSU,1280,CUSA,
+San Diego State,San Diego State,San Diego State,San Diego St,SDSU,1385,Mountain West,
+Alabama,Alabama,Alabama,Alabama,Alabama,1103,SEC,
+Arkansas,Arkansas,Arkansas,Arkansas,Arkansas,1113,SEC,
+LSU,LSU,LSU,Louisiana St,LSU,1260,SEC,Kaggle uses 'Louisiana St'
+Mississippi State,Mississippi State,Mississippi State,Mississippi St,Miss State,1294,SEC,
+TCU,TCU,TCU,TCU,TCU,1409,Big 12,Texas Christian University
+Texas Tech,Texas Tech,Texas Tech,Texas Tech,TTU,1421,Big 12,
+West Virginia,West Virginia,West Virginia,West Virginia,WVU,1449,Big 12,
+Oregon,Oregon,Oregon,Oregon,Oregon,1338,Pac-12,
+USC,Southern California,USC,USC,USC,1400,Pac-12,Sports-ref uses full name
+Utah State,Utah State,Utah State,Utah St,USU,1434,Mountain West,
+Wichita State,Wichita State,Wichita State,Wichita St,WSU,1452,MVC / AAC,
+Xavier,Xavier,Xavier,Xavier,Xavier,1460,Big East,
+Marquette,Marquette,Marquette,Marquette,Marquette,1268,Big East,
+Providence,Providence,Providence,Providence,PC,1362,Big East,
+Butler,Butler,Butler,Butler,Butler,1139,Big East,
+Murray State,Murray State,Murray State,Murray St,Murray St,1302,OVC,
+Loyola Chicago,Loyola Chicago,Loyola Chicago,Loyola Chicago,Loyola,1258,A-10 / MVC,
+Vermont,Vermont,Vermont,Vermont,Vermont,1435,America East,
+Colgate,Colgate,Colgate,Colgate,Colgate,1158,Patriot,
+Norfolk State,Norfolk State,Norfolk State,Norfolk St,Norfolk St,1318,MEAC,
+Saint Peter's,Saint Peter's,Saint Peter's,Saint Peter's,St. Peter's,1387,MAAC,15-seed 2022 Elite Eight
+Mount St. Mary's,Mount St. Mary's,Mount St. Mary's,Mt St Mary's,MSM,1299,NEC,
+Arkansas-Little Rock,Arkansas-Little Rock,Arkansas-Little Rock,Arkansas Little Rock,UALR,1114,Sun Belt,
+UAB,UAB,UAB,UAB,UAB,1427,CUSA,
